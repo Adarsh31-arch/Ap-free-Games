@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Games | Premium Digital Distribution</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #0b0e14;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Responsive Navbar */
+        nav {
+            background-color: #131924;
+            padding: 15px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #1f293d;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            color: #00ff87;
+            letter-spacing: 1px;
+        }
+
+        .nav-links span {
+            margin-left: 20px;
+            color: #a0aec0;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 36px;
+            margin-bottom: 12px;
+            background: linear-gradient(to right, #ffffff, #00ff87);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            padding: 0 10px;
+        }
+
+        header p {
+            color: #a0aec0;
+            font-size: 16px;
+            padding: 0 10px;
+        }
+
+        /* Responsive Games Grid */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .game-card {
+            background-color: #131924;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #1f293d;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            border-color: #00ff87;
+        }
+
+        /* Image Box Container with Perfect Auto-Cropping */
+        .game-image-container {
+            width: 100%;
+            height: 200px;
+            background-color: #111722;
+            border-bottom: 1px solid #1f293d;
+            overflow: hidden;
+        }
+
+        .game-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+            transition: transform 0.3s ease;
+        }
+
+        .game-card:hover .game-image-container img {
+            transform: scale(1.05);
+        }
+
+        .game-info {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .game-title {
+            font-size: 19px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .game-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 14px;
+            margin-top: auto;
+        }
+
+        .price-tag {
+            color: #a0aec0;
+        }
+
+        .price-tag span {
+            text-decoration: line-through;
+            margin-right: 6px;
+        }
+
+        .free-badge {
+            color: #00ff87;
+            font-weight: bold;
+            background: rgba(0, 255, 135, 0.1);
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        .storage-info {
+            color: #e2e8f0;
+            background: #1f293d;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .btn-download {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #00ff87 0%, #60efff 100%);
+            color: #000000;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: opacity 0.2s;
+        }
+
+        .btn-download:hover {
+            opacity: 0.9;
+        }
+
+        /* Full Screen Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(5, 7, 10, 0.96);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding: 15px;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background-color: #131924;
+            padding: 35px 25px;
+            border-radius: 16px;
+            border: 1px solid #1f293d;
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Fake Progress bar adjustments */
+        .loader-title {
+            font-size: 20px;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            background-color: #1f293d;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(to right, #00ff87, #60efff);
+        }
+
+        .status-text {
+            color: #a0aec0;
+            font-size: 13px;
+            min-height: 20px;
+        }
+
+        /* Prank Screen Enhancements */
+        .meme-text {
+            font-size: 34px;
+            font-weight: 900;
+            color: #ff3333;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .middle-finger {
+            font-size: 65px;
+            margin: 15px 0;
+            animation: bounce 0.6s infinite alternate;
+            display: inline-block;
+        }
+
+        .meme-subtext {
+            font-size: 18px;
+            color: #ffffff;
+            font-weight: 600;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 4px solid #00ff87;
+        }
+
+        .meme-gif {
+            width: 100%;
+            max-height: 220px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #ff3333;
+        }
+
+        .close-btn {
+            margin-top: 20px;
+            padding: 12px 24px;
+            background: #ff3333;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-size: 15px;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        /* Mobile Optimization Media Queries */
+        @media (max-width: 768px) {
+            nav {
+                padding: 15px 20px;
+            }
+            .nav-links {
+                display: none; 
+            }
+            header h1 {
+                font-size: 28px;
+            }
+            header p {
+                font-size: 14px;
+            }
+            .container {
+                margin: 20px auto;
+            }
+            .meme-text {
+                font-size: 28px;
+            }
+            .middle-finger {
+                font-size: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav>
+        <div class="logo">NEXUS GAMES</div>
+        <div class="nav-links">
+            <span>Store</span>
+            <span>Library</span>
+            <span>Support</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header>
+            <h1>Vault Unlocked: Premium Edition Giveaway</h1>
+            <p>Select any game below to claim your free, permanent direct digital download license.</p>
+        </header>
+
+        <!-- Games Grid Section -->
+        <div class="games-grid">
+            
+            <!-- Game 1: Forza Horizon 5 -->
+            <div class="game-card">
+                <div class="game-image-container">
+                    <img src="images/FH5 LOGO.png" alt="Forza Horizon 5">
+                </div>
+                <div class="game-info">
+                    <div class="game-title">Forza Horizon 5 Premium</div>
+                    <div class="game-details">
+                        <div class="price-tag"><span>₹3,499</span><span class="free-badge">FREE</span></div>
+                        <div class="storage-info">110 GB</div>
+                    </div>
+                    <button class="btn-download" onclick="startPrank('Forza Horizon 5')">Claim Download</button>
+                </div>
+            </div>
+
+            <!-- Game 2: Forza Horizon 4 -->
+            <div class="game-card">
+                <div class="game-image-container">
+                    <!-- Updated line to use lower-case and png matching structure -->
+                    <img src="images/fh4 logo.png" alt="Forza Horizon 4">
+                </div>
+                <div class="game-info">
+                    <div class="game-title">Forza Horizon 4 Ultimate</div>
+                    <div class="game-details">
+                        <div class="price-tag"><span>₹2,499</span><span class="free-badge">FREE</span></div>
+                        <div class="storage-info">95 GB</div>
+                    </div>
+                    <button class="btn-download" onclick="startPrank('Forza Horizon 4')">Claim Download</button>
+                </div>
+            </div>
+
+            <!-- Game 3: Uncharted Legacy -->
+            <div class="game-card">
+                <div class="game-image-container">
+                    <img src="images/UNCHARTED LEGACY LOGO.png" alt="Uncharted Legacy">
+                </div>
+                <div class="game-info">
+                    <div class="game-title">Uncharted: Legacy of Thieves</div>
+                    <div class="game-details">
+                        <div class="price-tag"><span>₹3,299</span><span class="free-badge">FREE</span></div>
+                        <div class="storage-info">126 GB</div>
+                    </div>
+                    <button class="btn-download" onclick="startPrank('Uncharted: Legacy of Thieves')">Claim Download</button>
+                </div>
+            </div>
+
+            <!-- Game 4: GTA V Enhanced -->
+            <div class="game-card">
+                <div class="game-image-container">
+                    <img src="images/GTA LOGO.png" alt="GTA V">
+                </div>
+                <div class="game-info">
+                    <div class="game-title">GTA V: Enhanced Edition</div>
+                    <div class="game-details">
+                        <div class="price-tag"><span>₹2,099</span><span class="free-badge">FREE</span></div>
+                        <div class="storage-info">115 GB</div>
+                    </div>
+                    <button class="btn-download" onclick="startPrank('GTA V: Enhanced')">Claim Download</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- The Prank Overlay Screens -->
+    <div class="overlay" id="prankOverlay">
+        
+        <!-- Screen A: The Fake Loading Screen -->
+        <div class="modal-content" id="loadingScreen">
+            <div class="loader-title">Allocating Storage for <span id="targetGame" style="color: #00ff87;">Game</span>...</div>
+            <div class="status-text" id="statusText">Connecting to secure mirror server...</div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="status-text" id="percentageText">0%</div>
+        </div>
+
+        <!-- Screen B: The Meme Pop-up -->
+        <div class="modal-content" id="memeScreen" style="display: none;">
+            <div class="meme-text">YE GAREEB...!!</div>
+            <span class="middle-finger">🖕</span>
+            <div class="meme-subtext">Go and buy it original! 😂</div>
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM2Z5bzh5bXpmaW8yam02MXU1czNoZ2RmeWpmaHliZHZicmNnbXJwaCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3jN3Gtu42Rs1g8e2Al/giphy.gif" alt="Pranked" class="meme-gif">
+            <br>
+            <button class="close-btn" onclick="closePrank()">Close & Go Cry</button>
+        </div>
+
+    </div>
+
+    <script>
+        function startPrank(gameName) {
+            document.getElementById('targetGame').innerText = gameName;
+            const overlay = document.getElementById('prankOverlay');
+            const loader = document.getElementById('loadingScreen');
+            const meme = document.getElementById('memeScreen');
+            
+            overlay.classList.add('active');
+            loader.style.display = 'block';
+            meme.style.display = 'none';
+
+            let progress = 0;
+            const progressBar = document.getElementById('progressBar');
+            const percentageText = document.getElementById('percentageText');
+            const statusText = document.getElementById('statusText');
+
+            const statuses = [
+                "Bypassing store license hooks...",
+                "Generating cloud delivery hashes...",
+                "Configuring high-bandwidth pipeline...",
+                "Extracting local setup binaries...",
+                "Launching dedicated execution link..."
+            ];
+
+            const interval = setInterval(() => {
+                progress += 1;
+                progressBar.style.width = progress + '%';
+                percentageText.innerText = progress + '%';
+
+                if (progress === 15) statusText.innerText = statuses[0];
+                if (progress === 40) statusText.innerText = statuses[1];
+                if (progress === 60) statusText.innerText = statuses[2];
+                if (progress === 80) statusText.innerText = statuses[3];
+                if (progress === 95) statusText.innerText = statuses[4];
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                        meme.style.display = 'block';
+                    }, 400);
+                }
+            }, 35); 
+        }
+
+        function closePrank() {
+            document.getElementById('prankOverlay').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
